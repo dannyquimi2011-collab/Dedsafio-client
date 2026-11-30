@@ -1,0 +1,6 @@
+{
+  "appId": "com.desafio.client",
+  "appName": "Desafío Client",
+  "webDir": "web",
+  "server": { "androidScheme": "http", "cleartext": true }
+}

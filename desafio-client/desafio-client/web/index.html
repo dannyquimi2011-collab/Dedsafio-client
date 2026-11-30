@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Desafío Client</title>
+<style>
+:root{--bg:#E4EADF;--panel:#F4F7F1;--ink:#1B2A21;--mute:#5A6A60;--line:#B9C5B4;--grass:#2F7D32;--torch:#E3A71F;--onacc:#fff;--shadow:#1B2A21;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121815;--panel:#1B2420;--ink:#E3EAE0;--mute:#9AAB9F;--line:#33423A;--grass:#58B35C;--torch:#F0B93A;--onacc:#0E1511;--shadow:#000;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121815;--panel:#1B2420;--ink:#E3EAE0;--mute:#9AAB9F;--line:#33423A;--grass:#58B35C;--torch:#F0B93A;--onacc:#0E1511;--shadow:#000;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:28px;line-height:1.1;margin:8px 0 4px;font-weight:800}
+h2{font-size:18px;margin:0 0 10px;font-weight:600}
+p.sub{margin:0 0 20px;color:var(--mute)}
+section{margin:0 0 20px}
+.card{background:var(--panel);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--shadow);padding:16px}
+.entry{display:flex;gap:14px;align-items:center}
+.icon{flex:none;width:56px;height:56px;background:var(--grass);border:2px solid var(--ink);display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr)}
+.icon i:nth-child(3n){background:var(--torch)}
+.icon i:nth-child(5n){background:var(--ink)}
+.entry b{display:block;font-size:20px;line-height:1.2;overflow-wrap:anywhere}
+.entry span{color:var(--mute);font-size:14px;overflow-wrap:anywhere}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);padding:10px;border-radius:0}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--torch);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+button{font:600 15px/1 inherit;font-family:inherit;cursor:pointer;border:2px solid var(--ink);background:var(--panel);color:var(--ink);padding:11px 14px;min-height:44px}
+button.main{background:var(--grass);color:var(--onacc)}
+button.ghost{border-color:var(--line)}
+button:active{transform:translate(1px,1px)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+ul{list-style:none;margin:12px 0 0;padding:0}
+li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+li span{overflow-wrap:anywhere;min-width:0}
+li small{display:block;color:var(--mute);font-size:13px}
+li button{min-height:40px;padding:8px 12px}
+.empty{color:var(--mute);margin:12px 0 0}
+pre{margin:12px 0 0;padding:12px;background:var(--bg);border:2px solid var(--line);overflow-x:auto;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+ol{margin:0;padding-left:20px;color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+nav{display:flex;gap:8px;margin:0 0 16px}
+nav a{flex:1;text-align:center;padding:11px;border:2px solid var(--ink);color:var(--ink);text-decoration:none;font-weight:600;background:var(--panel)}
+nav a.on{background:var(--grass);color:var(--onacc)}
+a.btn{display:inline-block;padding:8px 12px;border:2px solid var(--ink);color:var(--ink);text-decoration:none;font-weight:600;min-height:40px}
+.hide{display:none!important}
+</style>
+<link rel="icon" href="icon.png">
+</head>
+<body>
+<main>
+<h1 style="display:flex;align-items:center;gap:10px"><img src="icon.png" alt="" width="36" height="36" style="image-rendering:auto">Desafío Client</h1>
+<nav><a href="#jugadores" id="nJ">Jugadores</a><a href="#admin" id="nA">Administración</a></nav>
+<div id="msg" class="card hide"><p style="margin:0"></p></div>
+
+<div id="vS" class="card hide">
+  <h2>Dirección del servidor</h2>
+  <p class="empty" style="margin:0 0 8px">Pídesela a quien administra el servidor de Desafío Client.</p>
+  <label for="sBase">Dirección</label><input id="sBase" placeholder="http://192.168.1.10:3000" autocomplete="off" inputmode="url">
+  <div class="actions"><button class="main" id="sSave">Conectar</button></div>
+</div>
+
+<div id="vJ">
+  <section>
+    <div class="card entry"><div class="icon" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div><b id="jName">Servidor</b><span id="jAddr"></span></div></div>
+    <div class="actions"><button class="main" id="jCopy">Copiar dirección</button></div>
+    <p class="sub" id="jNote" style="margin-top:12px"></p>
+  </section>
+  <section class="card">
+    <h2>Pide entrar</h2>
+    <label for="jGt">Tu gamertag</label><input id="jGt" maxlength="32" autocomplete="off" placeholder="Steve123">
+    <div class="actions"><button class="main" id="jSend">Enviar solicitud</button></div>
+    <p class="empty" id="jState"></p>
+  </section>
+  <section class="card">
+    <h2>Descargas</h2>
+    <ul id="jPacks"></ul><p class="empty" id="jNoPacks">Todavía no hay descargas.</p>
+  </section>
+  <section class="card">
+    <h2>Cómo conectarte</h2>
+    <ol><li style="display:list-item;border:0;padding:2px 0">Instala los addons de la lista.</li><li style="display:list-item;border:0;padding:2px 0">Jugar → Servidores → Añadir servidor.</li><li style="display:list-item;border:0;padding:2px 0">Escribe el nombre, la IP y el puerto de arriba.</li></ol>
+  </section>
+  <p class="empty"><button class="ghost" id="chg">Cambiar servidor</button></p>
+</div>
+
+<div id="vL" class="card hide">
+  <h2>Entrar como administrador</h2>
+  <label for="lPass">Contraseña</label><input id="lPass" type="password" autocomplete="current-password">
+  <div class="actions"><button class="main" id="lGo">Entrar</button></div>
+</div>
+
+<div id="vA" class="hide">
+  <section class="card">
+    <h2>Datos del servidor</h2>
+    <label for="aName">Nombre</label><input id="aName" maxlength="40" autocomplete="off">
+    <div class="row"><div><label for="aHost">IP o dominio</label><input id="aHost" autocomplete="off"></div><div><label for="aPort">Puerto</label><input id="aPort" inputmode="numeric" placeholder="19132" autocomplete="off"></div></div>
+    <label for="aNote">Mensaje para los jugadores</label><textarea id="aNote" maxlength="200"></textarea>
+    <div class="actions"><button class="main" id="aSave">Guardar datos</button><button id="aLink">Copiar enlace para jugadores</button><button class="ghost" id="aOut">Salir</button></div>
+  </section>
+  <section class="card"><h2>Solicitudes</h2><ul id="aReq"></ul><p class="empty" id="aNoReq">No hay solicitudes pendientes.</p></section>
+  <section class="card">
+    <h2>Allowlist</h2>
+    <div class="row" style="grid-template-columns:1fr auto"><input id="aGt" maxlength="32" placeholder="Añadir gamertag" autocomplete="off" aria-label="Gamertag"><button class="main" id="aAdd">Añadir</button></div>
+    <ul id="aList"></ul><p class="empty" id="aNoList">La lista está vacía.</p>
+    <div class="actions"><button id="aJson">Copiar allowlist.json</button><button id="aCmd">Copiar comandos</button></div>
+  </section>
+  <section class="card">
+    <h2>Descargas de addons y packs</h2>
+    <div class="actions" style="margin-top:0"><button class="main" id="pUp">Elegir addon de mi dispositivo</button><input type="file" id="pFile" accept=".mcaddon,.mcpack" class="hide" aria-label="Archivo del addon"></div>
+    <label for="pn">O pega un enlace: nombre</label><input id="pn" maxlength="60" autocomplete="off">
+    <label for="pu">Enlace https</label><input id="pu" autocomplete="off" inputmode="url" placeholder="https://...">
+    <div class="actions"><button id="pAdd">Añadir enlace</button></div>
+    <ul id="aPacks"></ul><p class="empty" id="aNoPacks">Todavía no hay descargas.</p>
+  </section>
+</div>
+</main>
+<div id="toast" role="status"></div>
+<script>
+(function(){
+function $(i){return document.getElementById(i);}
+var tt;function toast(m){var t=$('toast');t.textContent=m;t.className='on';clearTimeout(tt);tt=setTimeout(function(){t.className='';},2200);}
+function copy(x,m){function fb(){var a=document.createElement('textarea');a.value=x;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');toast(m);}catch(e){toast('No se pudo copiar');}document.body.removeChild(a);}
+try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(x).then(function(){toast(m);},fb);}else fb();}catch(e){fb();}}
+function el(t,x,c){var e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e;}
+function btn(t,f,c){var b=el('button',t,c);b.onclick=f;return b;}
+function rowOf(l,bs){var li=el('li');li.appendChild(l);var b=el('div');b.style.cssText='display:flex;gap:6px';bs.forEach(function(x){b.appendChild(x);});li.appendChild(b);return li;}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}return null;}
+
+var BASE=ls('base')||(window.Capacitor?'':location.origin),KEY=ls('key')||'',P=null,A=null;
+function api(p,o){o=o||{};o.headers=Object.assign({'x-admin-key':KEY},o.headers||{});
+  return fetch(BASE+p,o).then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok)throw j;return j;});});}
+function send(p,b,m){return api(p,{method:m||'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})});}
+function fail(e){toast(e&&e.error&&e.error!=='auth'?e.error:'No se pudo conectar con el servidor');}
+
+var VIEWS=['vS','vJ','vL','vA'];
+function show(id){VIEWS.forEach(function(v){$(v).classList.toggle('hide',v!==id);});$('msg').classList.add('hide');}
+function route(){
+  var a=location.hash==='#admin';$('nA').className=a?'on':'';$('nJ').className=a?'':'on';
+  if(!BASE){show('vS');return;}
+  show(a?(A?'vA':'vL'):'vJ');
+  if(a&&A)renderA();else if(!a)renderJ();
+}
+function addr(){var c=(P&&P.config)||{},h=(c.host||'').trim();return h?h+':'+((c.port||'').trim()||'19132'):'';}
+function packRow(p,admin){
+  var l=el('span',p.name);if(admin)l.appendChild(el('small',p.file?'Archivo subido':p.url));
+  var bs=[];
+  if(admin){bs.push(btn('Quitar',function(){if(confirm('¿Quitar '+p.name+'?'))send('/api/packs?id='+p.id,null,'DELETE').then(refreshAdmin).catch(fail);},'ghost'));}
+  else if(p.file){var a=el('a','Descargar','btn');a.href=BASE+p.url;a.target='_blank';a.rel='noopener noreferrer';bs.push(a);}
+  else{if(/^https:\/\//i.test(p.url)){var o=el('a','Abrir','btn');o.href=p.url;o.target='_blank';o.rel='noopener noreferrer';bs.push(o);}bs.push(btn('Copiar',function(){copy(p.url,'Enlace copiado');}));}
+  return rowOf(l,bs);
+}
+function renderJ(){
+  var c=(P&&P.config)||{};
+  $('jName').textContent=c.name||'Servidor sin nombre';
+  $('jAddr').textContent=addr()||'El administrador aún no ha puesto la dirección';
+  $('jNote').textContent=c.note||'';
+  var jp=$('jPacks');jp.textContent='';var ps=(P&&P.packs)||[];ps.forEach(function(p){jp.appendChild(packRow(p,false));});
+  $('jNoPacks').classList.toggle('hide',ps.length>0);
+}
+function renderState(){
+  var n=ls('gt');if(!n){$('jState').textContent='';return;}
+  api('/api/status?name='+encodeURIComponent(n)).then(function(s){
+    $('jState').textContent=s.state==='approved'?'Ya estás en la lista como '+n+'.':s.state==='pending'?'Solicitud enviada como '+n+'. Espera a que el administrador la apruebe.':'';
+  }).catch(function(){});
+}
+function renderA(){
+  var c=A.config,f=function(id,v){if(document.activeElement!==$(id))$(id).value=v||'';};
+  f('aName',c.name);f('aHost',c.host);f('aPort',c.port);f('aNote',c.note);
+  var rq=$('aReq');rq.textContent='';
+  A.reqs.forEach(function(n){rq.appendChild(rowOf(el('span',n),[btn('Aprobar',function(){send('/api/allow',{name:n}).then(refreshAdmin).catch(fail);},'main'),btn('Rechazar',function(){send('/api/request?name='+encodeURIComponent(n),null,'DELETE').then(refreshAdmin).catch(fail);},'ghost')]));});
+  $('aNoReq').classList.toggle('hide',A.reqs.length>0);
+  var al=$('aList');al.textContent='';
+  A.allow.slice().sort().forEach(function(n){al.appendChild(rowOf(el('span',n),[btn('Quitar',function(){send('/api/allow?name='+encodeURIComponent(n),null,'DELETE').then(refreshAdmin).catch(fail);},'ghost')]));});
+  $('aNoList').classList.toggle('hide',A.allow.length>0);
+  var ap=$('aPacks');ap.textContent='';A.packs.forEach(function(p){ap.appendChild(packRow(p,true));});
+  $('aNoPacks').classList.toggle('hide',A.packs.length>0);
+}
+function refreshPublic(){if(!BASE)return;api('/api/public').then(function(j){P=j;if(location.hash!=='#admin')renderJ();renderState();}).catch(function(){});}
+function refreshAdmin(){
+  if(!BASE||!KEY)return Promise.resolve();
+  return api('/api/admin').then(function(j){A=j;P=P||{};P.config=j.config;P.packs=j.packs;route();}).catch(function(e){if(e&&e.error==='auth'){A=null;KEY='';ls('key',null);route();toast('Contraseña incorrecta');}else fail(e);});
+}
+function allowJson(){return JSON.stringify(A.allow.map(function(n){return {name:n,ignoresPlayerLimit:false};}),null,2);}
+
+$('sSave').onclick=function(){var v=$('sBase').value.trim().replace(/\/+$/,'');if(!/^https?:\/\//i.test(v)){toast('Escribe la dirección completa, con http:// o https://');return;}
+  BASE=v;ls('base',v);route();refreshPublic();};
+$('chg').onclick=function(){BASE='';ls('base',null);A=null;P=null;route();};
+$('jCopy').onclick=function(){var a=addr();if(!a){toast('Aún no hay dirección');return;}copy(a,'Dirección copiada');};
+$('jGt').value=ls('gt')||'';
+$('jSend').onclick=function(){var n=$('jGt').value.trim();if(!n){toast('Escribe tu gamertag');return;}
+  send('/api/request',{name:n}).then(function(){ls('gt',n);toast('Solicitud enviada');renderState();}).catch(fail);};
+$('lGo').onclick=function(){KEY=$('lPass').value;if(!KEY)return;refreshAdmin().then(function(){if(A){ls('key',KEY);$('lPass').value='';}});};
+$('lPass').addEventListener('keydown',function(e){if(e.key==='Enter')$('lGo').onclick();});
+$('aOut').onclick=function(){A=null;KEY='';ls('key',null);route();};
+$('aSave').onclick=function(){send('/api/config',{name:$('aName').value,host:$('aHost').value,port:$('aPort').value,note:$('aNote').value},'PUT').then(function(){toast('Guardado');refreshAdmin();}).catch(fail);};
+$('aLink').onclick=function(){copy(BASE+'/#jugadores','Enlace copiado');};
+function addP(){var n=$('aGt').value.trim();if(!n)return;send('/api/allow',{name:n}).then(function(){$('aGt').value='';refreshAdmin();}).catch(fail);}
+$('aAdd').onclick=addP;
+$('aGt').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addP();}});
+$('aJson').onclick=function(){copy(allowJson(),'allowlist.json copiado');};
+$('aCmd').onclick=function(){if(!A.allow.length){toast('La lista está vacía');return;}copy(A.allow.map(function(n){return 'allowlist add "'+n+'"';}).join('\n'),'Comandos copiados');};
+$('pUp').onclick=function(){$('pFile').click();};
+$('pFile').onchange=function(){var f=this.files&&this.files[0];this.value='';if(!f)return;
+  if(!/\.(mcaddon|mcpack)$/i.test(f.name)){toast('Elige un archivo .mcaddon o .mcpack');return;}
+  toast('Subiendo '+f.name+'…');
+  api('/api/upload?name='+encodeURIComponent(f.name),{method:'POST',headers:{'content-type':'application/octet-stream'},body:f}).then(function(){toast('Addon subido');refreshAdmin();}).catch(fail);};
+$('pAdd').onclick=function(){var n=$('pn').value.trim(),u=$('pu').value.trim();if(!n||!/^https:\/\//i.test(u)){toast('Pon un nombre y un enlace https');return;}
+  send('/api/packs',{name:n,url:u}).then(function(){$('pn').value='';$('pu').value='';refreshAdmin();}).catch(fail);};
+window.addEventListener('hashchange',route);
+route();refreshPublic();refreshAdmin();
+setInterval(function(){refreshPublic();if(A)refreshAdmin();},15000);
+})();
+</script>
+</body>
+</html>

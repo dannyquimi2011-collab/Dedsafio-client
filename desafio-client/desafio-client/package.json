@@ -1,0 +1,15 @@
+{
+  "name": "desafio-client",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "server": "node server/server.js",
+    "android": "cap sync android && node scripts/apply-icon.js && cap open android",
+    "icon": "node scripts/apply-icon.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  }
+}
